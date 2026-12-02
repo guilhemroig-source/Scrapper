@@ -45,3 +45,19 @@ test('coût réel : TVA seule sous 150 €, droits au-dessus', () => {
   const r = resalePotential(big.totalEur, { count: 30, median: big.totalEur * 1.6, p25: big.totalEur * 1.3 });
   assert.equal(r.verdict, 'Excellente affaire');
 });
+
+test('Ralph Lauren : détection sans confondre avec un simple polo', () => {
+  const a = analyzeTitle('ポロ ラルフローレン ポロベア ケーブルニット セーター', null);
+  assert.equal(a.brand, 'Ralph Lauren');
+  assert.equal(a.model, 'Polo Bear');
+  assert.equal(analyzeTitle('グッチ ポロシャツ', null).brand, 'Gucci');
+});
+
+test('taille enfant détectée et requête Vinted adaptée', () => {
+  const a = analyzeTitle('ラルフローレン ビッグポニー 長袖ポロシャツ 110 白', null);
+  assert.ok(a.warnings.includes('Taille enfant'));
+  assert.equal(a.vintedQuery, 'Ralph Lauren Big Pony enfant');
+  const b = analyzeTitle('Poloラルフローレン リネンパンツ W36', null);
+  assert.equal(b.vintedQuery, 'Ralph Lauren pantalon');
+  assert.ok(!b.warnings.includes('Taille enfant'));
+});

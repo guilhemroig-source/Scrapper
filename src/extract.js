@@ -126,6 +126,16 @@ const MODELS = [
   ['goyard', /saint\s*louis|サンルイ/i, 'Saint Louis'],
   ['goyard', /artois|アルトワ/i, 'Artois'],
   ['goyard', /belvedere|ベルヴェデール/i, 'Belvedere'],
+  // Ralph Lauren : lignes premium d'abord (les plus rentables), puis pièces iconiques.
+  ['ralph-lauren', /purple\s*label|パープル\s*レーベル/i, 'Purple Label'],
+  ['ralph-lauren', /\brrl\b|ダブル\s*アールエル/i, 'RRL'],
+  ['ralph-lauren', /polo\s*bear|ポロ\s*ベア/i, 'Polo Bear'],
+  ['ralph-lauren', /rugby|ラグビー/i, 'Rugby'],
+  ['ralph-lauren', /harrington|ハリントン|スイングトップ/i, 'Harrington'],
+  ['ralph-lauren', /cable|ケーブル\s*ニット|ケーブル編み/i, 'pull torsadé'],
+  ['ralph-lauren', /oxford|オックスフォード|ボタンダウン/i, 'chemise oxford'],
+  ['ralph-lauren', /big\s*pony|ビッグ\s*ポニー/i, 'Big Pony'],
+  ['ralph-lauren', /ポロシャツ|polo\s*shirt/i, 'polo'],
 ];
 
 // Toiles / matières utiles pour affiner la recherche.
@@ -164,8 +174,12 @@ const CATEGORIES = [
   [/腕時計|時計|watch/i, 'Montre', 'other'],
   [/ジャケット|コート|ブルゾン|ダウン/i, 'Veste / manteau', 'clothing'],
   [/ニット|セーター|カーディガン/i, 'Maille', 'clothing'],
-  [/tシャツ|シャツ|ブラウス|パーカー|スウェット/i, 'Haut', 'clothing'],
-  [/ワンピース|スカート|パンツ|ドレス/i, 'Vêtement', 'clothing'],
+  [/tシャツ|ティーシャツ|カットソー|t-shirt/i, 'T-shirt', 'clothing'],
+  [/シャツ|ブラウス/i, 'Chemise', 'clothing'],
+  [/パーカー|スウェット|トレーナー|hoodie/i, 'Sweat', 'clothing'],
+  [/ワンピース|ドレス/i, 'Robe', 'clothing'],
+  [/スカート/i, 'Jupe', 'clothing'],
+  [/パンツ|スラックス|チノ|デニム|ジーンズ/i, 'Pantalon', 'clothing'],
 ];
 
 const CATEGORY_TO_VINTED = {
@@ -190,8 +204,12 @@ const CATEGORY_TO_VINTED = {
   Montre: 'montre',
   'Veste / manteau': 'veste',
   Maille: 'pull',
-  Haut: 'haut',
-  Vêtement: '',
+  'T-shirt': 't-shirt',
+  Chemise: 'chemise',
+  Sweat: 'sweat',
+  Robe: 'robe',
+  Jupe: 'jupe',
+  Pantalon: 'pantalon',
 };
 
 export function detectBrand(title, fallbackBrandId) {
@@ -210,6 +228,10 @@ export function analyzeTitle(title, fallbackBrandId) {
   const category = cat?.[1] || null;
   const dutyType = cat?.[2] || 'other';
   const model = modelHit?.[2] || null;
+  // Tailles enfant (ex. « 110 », « 140cm », キッズ) : on compare à des annonces enfant.
+  const kids = /キッズ|ボーイズ|ガールズ|ベビー|子供|こども|\bkids?\b|\bboys\b|\bgirls\b/i.test(title) ||
+    /(?:^|[^\d])(8\d|9\d|1[0-6]\d)\s*(?:cm|㎝)?(?:\s|$|[^\d])/.test(title.replace(/\d{3,}cm.*?(?:ストラップ|ベルト)/g, '')) && dutyType === 'clothing';
+  const kidsSuffix = kids ? ' enfant' : '';
 
   // Requête Vinted : marque + modèle (+ toile), sinon marque + catégorie.
   let vintedQuery = null;
@@ -221,10 +243,10 @@ export function analyzeTitle(title, fallbackBrandId) {
   else if (accessoryOnly || packagingOnly)
     noEstimateReason = 'Accessoire seul : les annonces Vinted comparables sont surtout des sacs complets, estimation non fiable';
   else if (brand && model) {
-    vintedQuery = `${brand.name} ${model}${material && !model.toLowerCase().includes(material) ? ' ' + material : ''}`;
+    vintedQuery = `${brand.name} ${model}${material && !model.toLowerCase().includes(material) ? ' ' + material : ''}${kidsSuffix}`;
     confidence = 'élevée';
   } else if (brand && category && CATEGORY_TO_VINTED[category]) {
-    vintedQuery = `${brand.name} ${material ? material + ' ' : ''}${CATEGORY_TO_VINTED[category]}`;
+    vintedQuery = `${brand.name} ${material ? material + ' ' : ''}${CATEGORY_TO_VINTED[category]}${kidsSuffix}`;
     confidence = 'moyenne';
   } else {
     noEstimateReason = 'Modèle et catégorie non identifiés : comparaison Vinted trop imprécise';
@@ -235,6 +257,8 @@ export function analyzeTitle(title, fallbackBrandId) {
   if (/ジャンク|junk/i.test(title)) warnings.push('Pour pièces (junk)');
   if (/ノベルティ|ノーブランド|コピー品|レプリカ/i.test(title)) warnings.push('Authenticité douteuse');
   if (/箱のみ|保存袋のみ|空箱|ショッパー袋|ショップ袋|紙袋/i.test(title)) warnings.push('Emballage seul');
+
+  if (kids) warnings.push('Taille enfant');
 
   return { warnings, noEstimateReason, brandId: brand?.id || null, brand: brand?.name || null, model, material, category, dutyType, vintedQuery, confidence };
 }

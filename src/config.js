@@ -57,6 +57,8 @@ export const BRANDS = [
   { id: 'miu-miu', name: 'Miu Miu', queries: ['ミュウミュウ'], aliases: ['miu miu', 'miumiu', 'ミュウミュウ'] },
   { id: 'balenciaga', name: 'Balenciaga', queries: ['バレンシアガ'], aliases: ['balenciaga', 'バレンシアガ'] },
   { id: 'goyard', name: 'Goyard', queries: ['ゴヤール'], aliases: ['goyard', 'ゴヤール'] },
+  // Pas d'alias « polo » / « ポロ » seul : il correspondrait à n'importe quelle ポロシャツ (polo).
+  { id: 'ralph-lauren', name: 'Ralph Lauren', queries: ['ラルフローレン'], aliases: ['ralph lauren', 'ralphlauren', 'ラルフローレン', 'ラルフ・ローレン', 'rrl'] },
 ];
 
 export const enabledBrandIds = () => {

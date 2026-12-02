@@ -11,7 +11,7 @@ les articles de luxe avec leur **prix en euros**, leur **coût réel livré en F
 | Élément | Détail |
 |---|---|
 | Sources | Yahoo! Auctions Japon (enchères + prix fixes, catégorie Mode) · Rakuten Rakuma |
-| Marques | Louis Vuitton, Hermès, Chanel, Gucci, Prada, Dior, Celine, Fendi, Bottega Veneta, Saint Laurent, Loewe, Miu Miu, Balenciaga, Goyard |
+| Marques | Louis Vuitton, Hermès, Chanel, Gucci, Prada, Dior, Celine, Fendi, Bottega Veneta, Saint Laurent, Loewe, Miu Miu, Balenciaga, Goyard, Ralph Lauren |
 | Temps réel | une boucle interroge chaque marque sur chaque source (tri « plus récentes ») ; les nouvelles annonces sont poussées au navigateur par Server-Sent Events |
 | Prix en € | taux BCE (Frankfurter), rafraîchi toutes les heures, avec un taux de repli |
 | Coût réel | article + frais intermédiaire + livraison + droits de douane (au-delà de 150 €) + TVA 20 % |
