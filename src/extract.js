@@ -126,6 +126,16 @@ const MODELS = [
   ['goyard', /saint\s*louis|サンルイ/i, 'Saint Louis'],
   ['goyard', /artois|アルトワ/i, 'Artois'],
   ['goyard', /belvedere|ベルヴェデール/i, 'Belvedere'],
+  // Carhartt : pièces workwear vintage (les plus recherchées sur Vinted) puis WIP.
+  ['carhartt', /detroit|デトロイト/i, 'Detroit jacket'],
+  ['carhartt', /active\s*(?:jacket|parka)|アクティブ\s*(?:ジャケット|パーカー)/i, 'Active jacket'],
+  ['carhartt', /chore|michigan|ミシガン|チョア|カバーオール/i, 'Chore coat'],
+  ['carhartt', /santa\s*fe|サンタフェ/i, 'Santa Fe jacket'],
+  ['carhartt', /double\s*knee|ダブルニー/i, 'Double Knee'],
+  ['carhartt', /carpenter|カーペンター|ペインター|painter/i, 'carpenter'],
+  ['carhartt', /overall|オーバーオール|bib|ビブ/i, 'salopette'],
+  ['carhartt', /og\s*detroit|ogデトロイト/i, 'OG Detroit'],
+  ['carhartt', /beanie|ビーニー|ニット帽|ニットキャップ|watch\s*hat|ワッチ/i, 'bonnet'],
   // Ralph Lauren : lignes premium d'abord (les plus rentables), puis pièces iconiques.
   ['ralph-lauren', /purple\s*label|パープル\s*レーベル/i, 'Purple Label'],
   ['ralph-lauren', /\brrl\b|ダブル\s*アールエル/i, 'RRL'],
@@ -230,7 +240,8 @@ export function analyzeTitle(title, fallbackBrandId) {
   const model = modelHit?.[2] || null;
   // Tailles enfant (ex. « 110 », « 140cm », キッズ) : on compare à des annonces enfant.
   const kids = /キッズ|ボーイズ|ガールズ|ベビー|子供|こども|\bkids?\b|\bboys\b|\bgirls\b/i.test(title) ||
-    /(?:^|[^\d])(8\d|9\d|1[0-6]\d)\s*(?:cm|㎝)?(?:\s|$|[^\d])/.test(title.replace(/\d{3,}cm.*?(?:ストラップ|ベルト)/g, '')) && dutyType === 'clothing';
+    // Nombre seul (pas « 90s » ni « 90年代 ») suivi éventuellement de cm.
+    /(?:^|[\s/(（])(8\d|9\d|1[0-6]\d)\s*(?:cm|㎝)?(?=$|[\s/)）])/.test(title) && dutyType === 'clothing';
   const kidsSuffix = kids ? ' enfant' : '';
 
   // Requête Vinted : marque + modèle (+ toile), sinon marque + catégorie.

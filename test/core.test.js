@@ -61,3 +61,10 @@ test('taille enfant détectée et requête Vinted adaptée', () => {
   assert.equal(b.vintedQuery, 'Ralph Lauren pantalon');
   assert.ok(!b.warnings.includes('Taille enfant'));
 });
+
+test('Carhartt : modèles workwear', () => {
+  const a = analyzeTitle('90s カーハート デトロイトジャケット ブランケットライナー USA製', null);
+  assert.equal(a.brand, 'Carhartt');
+  assert.equal(a.vintedQuery, 'Carhartt Detroit jacket');
+  assert.equal(analyzeTitle('Carhartt WIP ダブルニー パンツ W32', null).model, 'Double Knee');
+});

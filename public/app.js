@@ -77,6 +77,8 @@ function maxBidJpy(it) {
 function card(it) {
   const node = $('cardTpl').content.firstElementChild.cloneNode(true);
   node.dataset.id = it.id;
+  node.classList.add('appear');
+  node.addEventListener('animationend', () => node.classList.remove('appear'), { once: true });
   fillCard(node, it);
   return node;
 }
@@ -143,7 +145,30 @@ function scheduleRender() {
   renderTimer = setTimeout(render, 150);
 }
 
+// Met à jour une carte déjà affichée, sans toucher à l'ordre de la grille.
+function updateCard(id) {
+  const node = $('grid').querySelector(`[data-id="${CSS.escape(id)}"]`);
+  const it = state.items.get(id);
+  if (node && it) fillCard(node, it);
+}
+
+// Les nouvelles annonces ne sont pas insérées d'office (la page sauterait) :
+// elles attendent derrière le bouton « N nouvelles annonces ».
+let pendingNew = 0;
+function showPending() {
+  const b = $('newBanner');
+  b.textContent = `↑ ${pendingNew} nouvelle${pendingNew > 1 ? 's' : ''} annonce${pendingNew > 1 ? 's' : ''} · afficher`;
+  b.hidden = pendingNew === 0;
+}
+
+let statsTimer = null;
+function scheduleStats() {
+  if (!statsTimer) statsTimer = setTimeout(() => ((statsTimer = null), renderStats()), 1000);
+}
+
 function render() {
+  pendingNew = 0;
+  showPending();
   const list = filtered();
   const grid = $('grid');
   const existing = new Map([...grid.children].map((n) => [n.dataset.id, n]));
@@ -189,13 +214,13 @@ async function analyze(id) {
   const it = state.items.get(id);
   if (!it) return;
   it._loading = true;
-  scheduleRender();
+  updateCard(id);
   try {
     const res = await fetch(`/api/items/${encodeURIComponent(id)}/vinted`, { method: 'POST' });
     if (res.ok) upsert(await res.json());
   } finally {
-    it._loading = false;
-    scheduleRender();
+    state.items.get(id)._loading = false;
+    updateCard(id);
   }
 }
 
@@ -242,20 +267,32 @@ function connect() {
   });
   es.addEventListener('item', (e) => {
     const it = JSON.parse(e.data);
+    const known = state.items.has(it.id);
     upsert(it);
-    scheduleRender();
+    if (known) updateCard(it.id);
+    else if (!$('grid').children.length) scheduleRender(); // page encore vide : on affiche directement
+    else {
+      pendingNew++;
+      showPending();
+    }
+    scheduleStats();
   });
   es.addEventListener('update', (e) => {
     const it = JSON.parse(e.data);
     const before = state.items.get(it.id);
     upsert(it);
     if (it.isNew && !before?.resale && it.resale) notify(it);
-    scheduleRender();
+    updateCard(it.id);
+    scheduleStats();
   });
 }
 
 for (const id of ['q', 'brand', 'source', 'maxEur', 'verdict', 'sort']) $(id).addEventListener('input', scheduleRender);
 setInterval(renderStats, 30000);
+$('newBanner').addEventListener('click', () => {
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 (async () => {
   const res = await fetch('/api/items?limit=1000');

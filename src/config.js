@@ -58,6 +58,7 @@ export const BRANDS = [
   { id: 'balenciaga', name: 'Balenciaga', queries: ['バレンシアガ'], aliases: ['balenciaga', 'バレンシアガ'] },
   { id: 'goyard', name: 'Goyard', queries: ['ゴヤール'], aliases: ['goyard', 'ゴヤール'] },
   // Pas d'alias « polo » / « ポロ » seul : il correspondrait à n'importe quelle ポロシャツ (polo).
+  { id: 'carhartt', name: 'Carhartt', queries: ['カーハート'], aliases: ['carhartt', 'カーハート', 'カーハード'] },
   { id: 'ralph-lauren', name: 'Ralph Lauren', queries: ['ラルフローレン'], aliases: ['ralph lauren', 'ralphlauren', 'ラルフローレン', 'ラルフ・ローレン', 'rrl'] },
 ];
 
