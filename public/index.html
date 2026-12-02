@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Luxe Japon · Veille</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🇯🇵</span>
+      <div>
+        <h1>Luxe Japon</h1>
+        <p class="sub">Annonces d'occasion en temps réel · prix en euros · potentiel Vinted</p>
+      </div>
+    </div>
+    <div class="live">
+      <span id="dot" class="dot"></span>
+      <span id="liveText">Connexion…</span>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <input id="q" type="search" placeholder="Rechercher (modèle, catégorie…)" />
+    <select id="brand"><option value="">Toutes les marques</option></select>
+    <select id="source"><option value="">Toutes les sources</option></select>
+    <label>Coût max <input id="maxEur" type="number" min="0" step="50" placeholder="€" /></label>
+    <select id="verdict">
+      <option value="">Tous les potentiels</option>
+      <option value="25">Marge ≥ 25 %</option>
+      <option value="50">Marge ≥ 50 %</option>
+      <option value="0">Rentables uniquement</option>
+    </select>
+    <select id="sort">
+      <option value="new">Plus récentes</option>
+      <option value="margin">Meilleure marge (€)</option>
+      <option value="marginPct">Meilleure marge (%)</option>
+      <option value="priceAsc">Prix croissant</option>
+    </select>
+    <label class="check"><input id="notif" type="checkbox" /> Alertes</label>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <main id="grid"></main>
+  <p id="empty" class="empty">Chargement des premières annonces… (le premier tour de veille prend quelques minutes)</p>
+
+  <template id="cardTpl">
+    <article class="card">
+      <a class="img" target="_blank" rel="noopener"><img loading="lazy" alt="" referrerpolicy="no-referrer" /><span class="badge src"></span><span class="badge new">Nouveau</span></a>
+      <div class="body">
+        <div class="meta"><span class="brandName"></span><span class="time"></span></div>
+        <h3 class="title"></h3>
+        <div class="tags"></div>
+        <div class="prices">
+          <div><span class="eur"></span><span class="jpy"></span></div>
+          <div class="cost" title=""></div>
+        </div>
+        <div class="vinted"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
