@@ -1,6 +1,7 @@
 // Analyse d'un titre d'annonce japonais : marque, modèle, catégorie,
 // puis construction d'une requête Vinted pertinente.
 import { BRANDS } from './config.js';
+import { extractSize } from './size.js';
 
 // Modèles connus : motif (romaji ou katakana) → nom utilisé pour chercher sur Vinted.
 const MODELS = [
@@ -271,7 +272,9 @@ export function analyzeTitle(title, fallbackBrandId) {
 
   if (kids) warnings.push('Taille enfant');
 
-  return { warnings, noEstimateReason, brandId: brand?.id || null, brand: brand?.name || null, model, material, category, dutyType, vintedQuery, confidence };
+  const size = extractSize(title, category);
+
+  return { size, warnings, noEstimateReason, brandId: brand?.id || null, brand: brand?.name || null, model, material, category, dutyType, vintedQuery, confidence };
 }
 
 // Conditions Yahoo → libellé français

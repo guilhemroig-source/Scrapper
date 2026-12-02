@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { config, BRANDS, enabledBrandIds } from './config.js';
 import { startFxLoop, getRate, jpyToEur } from './fx.js';
 import { analyzeTitle } from './extract.js';
+import { SIZE_OPTIONS } from './size.js';
 import { landedCost, resalePotential } from './pricing.js';
 import { getVintedStats, getCachedStats, vintedQueueLength } from './vinted.js';
 import { searchYahoo } from './sources/yahoo.js';
@@ -141,6 +142,7 @@ function publicStatus() {
     sources: SOURCES.map((s) => ({ id: s.id, label: s.label })),
     brands: BRANDS.filter((b) => enabledBrandIds().includes(b.id)).map((b) => ({ id: b.id, name: b.name })),
     costs: config.costs,
+    sizeOptions: SIZE_OPTIONS,
   };
 }
 

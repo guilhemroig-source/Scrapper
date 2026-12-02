@@ -68,3 +68,12 @@ test('Carhartt : modèles workwear', () => {
   assert.equal(a.vintedQuery, 'Carhartt Detroit jacket');
   assert.equal(analyzeTitle('Carhartt WIP ダブルニー パンツ W32', null).model, 'Double Knee');
 });
+
+test('taille : hauts, pantalons, chaussures', () => {
+  assert.equal(analyzeTitle('Polo by Ralph Lauren ポロシャツ (メンズ M) 中古', null).size.norm, 'M');
+  assert.equal(analyzeTitle('ルイヴィトン ジャケット 48 ウール M78526', null).size.norm, 'M');
+  assert.equal(analyzeTitle('Carhartt WIP ダブルニー パンツ W32', null).size.norm, 32);
+  assert.equal(analyzeTitle('グッチ スニーカー 26.5cm', null).size.norm, 41.5);
+  assert.equal(analyzeTitle('LOUIS VUITTON◆ハイカットスニーカー/38/BLK/スウェード', null).size.norm, 38);
+  assert.equal(analyzeTitle('ルイヴィトン 長財布 M61698', null).size, null);
+});

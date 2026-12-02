@@ -100,6 +100,7 @@ function fillCard(node, it) {
   if (it.model) tags.append(el('span', 'tag model', it.model));
   if (it.material) tags.append(el('span', 'tag', it.material));
   if (it.category) tags.append(el('span', 'tag', it.category));
+  if (it.size?.label) tags.append(el('span', 'tag size', `Taille ${it.size.label}`));
   if (it.condition) tags.append(el('span', 'tag', it.condition));
   if (it.endTime) tags.append(el('span', 'tag', `fin ${new Date(it.endTime).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`));
   node.querySelector('.eur').textContent = fmtEur(it.priceEur);
@@ -120,9 +121,21 @@ function filtered() {
   const source = $('source').value;
   const maxEur = Number($('maxEur').value) || Infinity;
   const minMargin = $('verdict').value === '' ? null : Number($('verdict').value);
+  const sizeType = $('sizeType').value;
+  const size = $('size').value;
+  // Tolérance : ±1 pouce pour les pantalons, ±0,5 pointure pour les chaussures.
+  const sizeOk = (i) => {
+    if (!sizeType) return true;
+    if (i.size?.group !== sizeType) return false;
+    if (!size) return true;
+    if (i.size.norm == null) return false;
+    if (sizeType === 'hauts') return i.size.norm === size;
+    return Math.abs(i.size.norm - Number(size)) <= (sizeType === 'pantalons' ? 1 : 0.5);
+  };
   let list = [...state.items.values()].filter(
     (i) =>
       (!brand || i.brandId === brand) &&
+      sizeOk(i) &&
       (!source || i.source === source) &&
       i.cost.totalEur <= maxEur &&
       (minMargin == null || (i.resale && !i.resale.provisional && i.resale.marginPct >= minMargin)) &&
@@ -287,7 +300,18 @@ function connect() {
   });
 }
 
-for (const id of ['q', 'brand', 'source', 'maxEur', 'verdict', 'sort']) $(id).addEventListener('input', scheduleRender);
+function fillSizeOptions() {
+  const type = $('sizeType').value;
+  const sel = $('size');
+  sel.replaceChildren(new Option('Toutes tailles', ''));
+  sel.disabled = !type;
+  const opts = state.status?.sizeOptions?.[type] || [];
+  const fmt = { hauts: (v) => v, pantalons: (v) => `W${v}`, chaussures: (v) => `EU ${String(v).replace('.', ',')}` }[type];
+  for (const v of opts) sel.add(new Option(fmt(v), v));
+}
+$('sizeType').addEventListener('input', fillSizeOptions);
+
+for (const id of ['q', 'brand', 'source', 'sizeType', 'size', 'maxEur', 'verdict', 'sort']) $(id).addEventListener('input', scheduleRender);
 setInterval(renderStats, 30000);
 $('newBanner').addEventListener('click', () => {
   render();

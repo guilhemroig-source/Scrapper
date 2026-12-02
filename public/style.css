@@ -81,6 +81,7 @@ main {
 .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--panel2); color: var(--muted); }
 .tag.model { color: var(--text); }
+.tag.size { color: var(--gold); }
 .tag.warn { color: var(--bad); background: rgba(226, 100, 90, .12); }
 .prices { display: flex; justify-content: space-between; align-items: flex-end; }
 .eur { font-size: 20px; font-weight: 700; }
